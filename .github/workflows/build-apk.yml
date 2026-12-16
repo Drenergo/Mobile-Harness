@@ -17,6 +17,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: v1.0.12
+          submodules: recursive
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
