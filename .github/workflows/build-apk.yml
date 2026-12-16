@@ -1,4 +1,4 @@
-name: Build APK 1.0.12
+name: Build APK 1.0.16
 
 on:
   workflow_dispatch:
@@ -13,10 +13,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout v1.0.12 source
+      - name: Checkout v1.0.16 source
         uses: actions/checkout@v4
         with:
-          ref: v1.0.12
+          ref: v1.0.16
           submodules: recursive
 
       - name: Set up JDK 17
@@ -34,25 +34,25 @@ jobs:
       - name: Build online debug APK
         run: |
           chmod +x ./gradlew
-          ./gradlew assembleOnlineDebug -PappVersionCode=13 -PappVersionName=1.0.12 --no-daemon
+          ./gradlew assembleOnlineDebug -PappVersionCode=17 -PappVersionName=1.0.16 --no-daemon
 
       - name: Collect APK
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/online/debug/app-online-debug.apk out/mobile-harness-1.0.12.apk
+          cp app/build/outputs/apk/online/debug/app-online-debug.apk out/mobile-harness-1.0.16.apk
           ls -l out/
-          sha256sum out/mobile-harness-1.0.12.apk
+          sha256sum out/mobile-harness-1.0.16.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mobile-harness-1.0.12-apk
-          path: out/mobile-harness-1.0.12.apk
+          name: mobile-harness-1.0.16-apk
+          path: out/mobile-harness-1.0.16.apk
           retention-days: 14
 
       - name: Publish APK to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v1.0.12-build -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create v1.0.12-build -R "$GITHUB_REPOSITORY" -t "Mobile Harness 1.0.12 build" -n "Debug APK built from indradev-77/Mobile-Harness tag v1.0.12 (versionCode 13). Uninstall an older Mobile Harness first: this APK has a different signing key."
-          gh release upload v1.0.12-build out/mobile-harness-1.0.12.apk -R "$GITHUB_REPOSITORY" --clobber
+          gh release view v1.0.16-build -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create v1.0.16-build -R "$GITHUB_REPOSITORY" -t "Mobile Harness 1.0.16 build" -n "Debug APK built from indradev-77/Mobile-Harness tag v1.0.16 (versionCode 17). Uninstall an older Mobile Harness first: this APK has a different signing key."
+          gh release upload v1.0.16-build out/mobile-harness-1.0.16.apk -R "$GITHUB_REPOSITORY" --clobber
