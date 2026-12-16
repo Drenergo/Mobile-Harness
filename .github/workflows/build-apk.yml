@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/workflows/build-apk.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -45,3 +48,10 @@ jobs:
           name: mobile-harness-1.0.12-apk
           path: out/mobile-harness-1.0.12.apk
           retention-days: 14
+
+      - name: Publish APK to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v1.0.12-build -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create v1.0.12-build -R "$GITHUB_REPOSITORY" -t "Mobile Harness 1.0.12 build" -n "Debug APK built from indradev-77/Mobile-Harness tag v1.0.12 (versionCode 13). Uninstall an older Mobile Harness first: this APK has a different signing key."
+          gh release upload v1.0.12-build out/mobile-harness-1.0.12.apk -R "$GITHUB_REPOSITORY" --clobber
